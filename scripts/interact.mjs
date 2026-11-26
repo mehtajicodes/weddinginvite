@@ -1,0 +1,61 @@
+// Interaction test: open book, pull the tassel, swipe carousels. Screenshots to .shots/i-*.png
+import puppeteer from 'puppeteer-core'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const page = await browser.newPage()
+await page.setViewport({ width: 360, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+const logs = []
+page.on('pageerror', (e) => logs.push('[pageerror] ' + e.message))
+page.on('console', (m) => m.type() === 'error' && logs.push('[error] ' + m.text()))
+await page.goto(pathToFileURL(resolve('dist/index.html')).href)
+await page.waitForFunction(() => /tap the book/i.test(document.body.innerText), { timeout: 20000 })
+await sleep(600)
+await page.screenshot({ path: '.shots/i-0-cover-360.png' })
+await page.touchscreen.tap(180, 300)
+await sleep(6000)
+await page.screenshot({ path: '.shots/i-1-hero-360.png' })
+const fits = await page.evaluate(() => { const h = document.getElementById('home'); const r = h.getBoundingClientRect(); return { h: r.height, vh: innerHeight } })
+console.log('hero height vs viewport', JSON.stringify(fits))
+// save the date: drag tassel
+await page.evaluate(() => document.getElementById('save-the-date').scrollIntoView())
+await sleep(1500)
+const t = await page.evaluate(() => { const b = document.querySelector('[aria-label="Pull to reveal the date"]'); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 30 } })
+await page.mouse.move(t.x, t.y); await page.mouse.down()
+for (let i = 1; i <= 10; i++) { await page.mouse.move(t.x, t.y + i * 18); await sleep(30) }
+await page.screenshot({ path: '.shots/i-2-pulling.png' })
+await page.mouse.up()
+await sleep(2200)
+await page.evaluate(() => window.scrollBy(0, 120))
+await sleep(400)
+await page.screenshot({ path: '.shots/i-3-unrolled.png' })
+// festivities swipe
+await page.evaluate(() => document.getElementById('festivities').scrollIntoView())
+await sleep(1200)
+const st = await page.evaluate(() => { const s = document.querySelector('#festivities [aria-roledescription] > div'); const r = s.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })
+await page.mouse.move(st.x + 100, st.y); await page.mouse.down()
+for (let i = 1; i <= 8; i++) { await page.mouse.move(st.x + 100 - i * 25, st.y + 2); await sleep(20) }
+await page.mouse.up()
+await sleep(900)
+await page.evaluate(() => window.scrollBy(0, 60))
+await sleep(300)
+await page.screenshot({ path: '.shots/i-4-fest-swiped.png' })
+const act = await page.evaluate(() => [...document.querySelectorAll('#festivities [aria-hidden="false"] h3')].map((h) => h.textContent))
+console.log('active festivity after swipe:', act)
+// back past the start (loop)
+for (let i = 0; i < 3; i++) { await page.click('#festivities button[aria-label="Previous"]'); await sleep(650) }
+console.log('after 3x prev (loop):', await page.evaluate(() => [...document.querySelectorAll('#festivities [aria-hidden="false"] h3')].map((h) => h.textContent)))
+await page.screenshot({ path: '.shots/i-5-fest-loop.png' })
+// story next
+await page.evaluate(() => document.getElementById('our-story').scrollIntoView())
+await sleep(900)
+await page.click('#our-story button[aria-label="Next"]'); await sleep(900)
+await page.screenshot({ path: '.shots/i-6-story.png' })
+await page.evaluate(() => document.getElementById('location').scrollIntoView())
+await sleep(1500)
+await page.click('#location button.btn-outline'); await sleep(300)
+console.log('toast:', await page.evaluate(() => document.querySelector('#location [aria-live]').textContent))
+await page.screenshot({ path: '.shots/i-7-location-360.png' })
+await browser.close()
+console.log(logs.join('\n') || 'no errors')

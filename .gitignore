@@ -1,0 +1,4 @@
+.shots/
+.tmp/
+node_modules/
+dist/
