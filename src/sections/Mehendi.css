@@ -1,0 +1,230 @@
+/* .mehendi — henna green + rani pink + cream. Every selector prefixed with .mehendi */
+.mehendi {
+  --m-green: #4f7a28;
+  --m-green-deep: #2f5016;
+  --m-pink: #e75480;
+  --m-pink-deep: #b8325c;
+  --m-cream: #fdf6e8;
+  --sh-accent: var(--m-pink-deep);
+  --sh-title: var(--m-green-deep);
+  --sh-sub: #5d4a3a;
+  background:
+    radial-gradient(70% 40% at 92% 8%, rgba(231, 84, 128, .16), transparent 70%),
+    radial-gradient(60% 40% at 0% 60%, rgba(79, 122, 40, .14), transparent 70%),
+    radial-gradient(60% 30% at 100% 100%, rgba(231, 84, 128, .12), transparent 70%),
+    linear-gradient(180deg, #fdf6e8 0%, #fbf0e3 50%, #f6efdd 100%);
+  padding-top: clamp(150px, 26vw, 190px);
+  color: var(--ink);
+}
+
+/* ── backdrop ─────────────────────────────────────────────────────────── */
+.mehendi .mehendi__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.mehendi .mehendi__jaal { position: absolute; inset: 0; opacity: .08; }
+.mehendi .mehendi__bokeh {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0, var(--c) 45%, transparent 72%);
+  opacity: .0;
+  animation: mehendi-bokeh 9s ease-in-out infinite;
+}
+@keyframes mehendi-bokeh {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(.8); opacity: 0; }
+  30% { opacity: .55; }
+  60% { transform: translate3d(10px, -36px, 0) scale(1.1); opacity: .35; }
+}
+.mehendi .mehendi__booti { position: absolute; opacity: .22; }
+.mehendi .mehendi__booti > span { display: block; animation: mehendi-float 7s ease-in-out infinite; }
+@keyframes mehendi-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-14px) rotate(8deg); }
+}
+
+/* ── valance + tassels ─────────────────────────────────────────────────── */
+.mehendi .mehendi__valance { position: absolute; top: 0; left: 0; right: 0; z-index: 3; pointer-events: none; }
+.mehendi .mehendi__valance::before {
+  content: ''; display: block; height: 22px;
+  background:
+    radial-gradient(circle at 50% 0, #e75480 0 3px, transparent 3.5px) 0 12px / 22px 22px repeat-x,
+    linear-gradient(180deg, #2f5016, #4f7a28);
+  -webkit-mask: radial-gradient(11px 10px at 50% 100%, transparent 98%, #000) 0 0 / 22px 22px repeat-x;
+          mask: radial-gradient(11px 10px at 50% 100%, transparent 98%, #000) 0 0 / 22px 22px repeat-x;
+  box-shadow: 0 2px 0 rgba(212, 162, 76, .5);
+}
+.mehendi .mehendi__valance::after {
+  content: ''; position: absolute; top: 4px; left: 0; right: 0; height: 2px;
+  background: repeating-linear-gradient(90deg, #d4a24c 0 6px, transparent 6px 10px);
+  opacity: .8;
+}
+.mehendi .mehendi__tassels {
+  display: flex; justify-content: space-between;
+  padding: 0 clamp(10px, 4vw, 60px);
+  margin-top: -6px;
+  max-width: 1200px; margin-inline: auto;
+}
+.mehendi .mehendi__tassel {
+  display: block; transform-origin: 50% 0;
+  animation: mehendi-sway 3.4s ease-in-out infinite;
+}
+.mehendi .mehendi__tassel:nth-child(n+8) { display: none; }
+@media (min-width: 600px) { .mehendi .mehendi__tassel:nth-child(n+8) { display: block; } }
+@keyframes mehendi-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+/* ── layout ───────────────────────────────────────────────────────────── */
+.mehendi .sec-head__title { text-shadow: 0 2px 0 rgba(255, 255, 255, .6); }
+.mehendi .mehendi__grid { display: grid; gap: clamp(36px, 7vw, 56px); }
+.mehendi .mehendi__stage { position: relative; display: grid; justify-items: center; gap: 14px; }
+.mehendi .mehendi__halo {
+  position: absolute; top: 46%; left: 50%; width: 0; height: 0; z-index: -1;
+  color: rgba(231, 84, 128, .2);
+}
+.mehendi .mehendi__halo .mandala { position: absolute; left: -260px; top: -260px; max-width: none; }
+.mehendi .mehendi__halo::before {
+  content: ''; position: absolute; left: -190px; top: -190px; width: 380px; height: 380px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .9) 0, rgba(255, 228, 236, .7) 40%, rgba(214, 235, 196, .35) 65%, transparent 72%);
+}
+.mehendi .mehendi__hand-wrap { width: min(80vw, 330px); }
+.mehendi .mehendi__hand-box { position: relative; }
+.mehendi .mehendi__hand {
+  width: 100%; height: auto; overflow: visible;
+  filter: drop-shadow(0 22px 22px rgba(79, 122, 40, .22));
+}
+.mehendi .mehendi__r-hit { cursor: pointer; outline: none; }
+.mehendi .mehendi__r-hit:focus-visible { stroke: var(--m-pink); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.mehendi .mehendi__r.is-found { filter: drop-shadow(0 0 3px rgba(231, 84, 128, .9)); }
+.mehendi .mehendi__glints circle { animation: mehendi-glint 2.4s ease-in-out infinite; }
+.mehendi .mehendi__glints circle:nth-child(2) { animation-delay: -.8s; }
+.mehendi .mehendi__glints circle:nth-child(3) { animation-delay: -1.6s; }
+@keyframes mehendi-glint { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+.mehendi .mehendi__progress {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--f-display); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--m-green-deep);
+}
+.mehendi .mehendi__progress-track { position: relative; width: 110px; height: 4px; border-radius: 4px; background: rgba(79, 122, 40, .18); overflow: hidden; }
+.mehendi .mehendi__progress-track i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(90deg, var(--m-green), var(--m-pink)); border-radius: inherit; }
+.mehendi .mehendi__progress-pct { min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--m-pink-deep); }
+
+.mehendi .mehendi__hint {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px;
+  max-width: 420px; padding: 12px 14px 12px 18px; border-radius: 22px;
+  background: rgba(255, 255, 255, .78);
+  border: 1.5px dashed rgba(231, 84, 128, .55);
+  box-shadow: 0 10px 26px -16px rgba(184, 50, 92, .6);
+  font-family: var(--f-serif); font-style: italic; font-size: 1.08rem; line-height: 1.3; color: #5a2a3a; text-align: center;
+}
+.mehendi .mehendi__hint.is-found { border-style: solid; border-color: var(--m-pink); background: #fff0f5; border-radius: 22px; padding: 12px 18px; }
+.mehendi .mehendi__hint b { font-family: var(--f-display); font-style: normal; color: var(--m-pink-deep); }
+.mehendi .mehendi__hint-spark { color: #f7b32b; display: inline-block; animation: mehendi-twinkle 1.4s ease-in-out infinite; }
+@keyframes mehendi-twinkle { 0%, 100% { transform: scale(.8) rotate(0); } 50% { transform: scale(1.25) rotate(45deg); } }
+.mehendi .mehendi__hint-btn {
+  min-height: 44px; padding: 8px 18px; border-radius: 999px;
+  font-family: var(--f-display); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #fff; background: linear-gradient(135deg, #f07aa0, var(--m-pink) 50%, var(--m-pink-deep));
+  box-shadow: 0 8px 18px -10px rgba(184, 50, 92, .9);
+  transition: transform .25s var(--ease-out);
+}
+.mehendi .mehendi__hint-btn:hover { transform: translateY(-2px); }
+.mehendi .mehendi__hint-btn:focus-visible { outline: 2px solid var(--m-green); outline-offset: 3px; }
+
+/* ── side column ──────────────────────────────────────────────────────── */
+.mehendi .mehendi__side { display: grid; gap: clamp(28px, 6vw, 40px); justify-items: center; }
+.mehendi .mehendi__quote {
+  position: relative; max-width: 520px; text-align: center;
+  padding: 26px 22px 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 246, 240, .85));
+  border-radius: 22px 22px 22px 22px;
+  border: 1px solid rgba(79, 122, 40, .25);
+  box-shadow: 0 16px 40px -26px rgba(47, 80, 22, .6);
+}
+.mehendi .mehendi__quote::before, .mehendi .mehendi__quote::after {
+  content: ''; position: absolute; width: 42px; height: 42px; border: 2px solid var(--m-pink); opacity: .55;
+}
+.mehendi .mehendi__quote::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+.mehendi .mehendi__quote::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
+.mehendi .mehendi__quote-mark {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--m-green); color: #fff; font-size: 1.1rem; line-height: 1;
+  box-shadow: 0 0 0 4px var(--m-cream);
+}
+.mehendi .mehendi__quote p { font-family: var(--f-serif); font-size: clamp(1.15rem, 4.4vw, 1.35rem); line-height: 1.45; color: #3e2a1e; }
+
+.mehendi .mehendi__jhoola { width: min(66vw, 250px); }
+.mehendi .mehendi__jhoola-in { position: relative; display: grid; justify-items: center; }
+.mehendi .mehendi__branch { width: 100%; height: auto; position: relative; z-index: 2; }
+.mehendi .mehendi__swing {
+  display: block; width: 78%; margin-top: -12px; padding: 0;
+  transform-origin: 50% 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.mehendi .mehendi__swing:focus-visible { outline: 2px dashed var(--m-pink); outline-offset: 4px; border-radius: 12px; }
+.mehendi .mehendi__swing-body { display: block; transform-origin: 50% 0; }
+.mehendi .mehendi__swing-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mehendi .mehendi__jhoola-tip {
+  margin-top: 10px; font-family: var(--f-display); font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--m-green-deep); opacity: .92;
+}
+.mehendi .mehendi__bird--a .mehendi__head, .mehendi .mehendi__bird--b .mehendi__head {
+  transform-box: fill-box; transform-origin: 30% 90%;
+  animation: mehendi-peck 3.2s ease-in-out infinite;
+}
+.mehendi .mehendi__bird--b .mehendi__head { animation-delay: -1.5s; }
+@keyframes mehendi-peck {
+  0%, 60%, 100% { transform: rotate(0); }
+  68% { transform: rotate(14deg); }
+  76% { transform: rotate(-4deg); }
+  84% { transform: rotate(10deg); }
+}
+.mehendi .mehendi__heart {
+  transform-box: fill-box; transform-origin: 50% 50%;
+  animation: mehendi-heart 3.6s ease-in-out infinite;
+}
+@keyframes mehendi-heart {
+  0%, 20% { transform: translateY(14px) scale(.3); opacity: 0; }
+  45% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { transform: translateY(-34px) scale(.8); opacity: 0; }
+}
+.mehendi .mehendi__seat-tassel { transform-box: fill-box; transform-origin: 50% 0; animation: mehendi-sway 2.2s ease-in-out infinite; }
+
+/* EventInfo — green & pink */
+.mehendi .event-info.mehendi__info {
+  --ei-bg: rgba(255, 252, 246, .93);
+  --ei-ink: #33261c;
+  --ei-accent: var(--m-green-deep);
+  --ei-line: rgba(231, 84, 128, .4);
+  width: 100%;
+  border-top: 4px solid var(--m-pink);
+  box-shadow: 0 22px 50px -26px rgba(47, 80, 22, .55);
+}
+.mehendi .mehendi__info .btn {
+  background: linear-gradient(135deg, #6f9c3c, var(--m-green) 55%, var(--m-green-deep));
+  color: #fff; box-shadow: 0 8px 22px -10px rgba(47, 80, 22, .8);
+}
+.mehendi .mehendi__info .btn { font-size: .66rem; letter-spacing: .1em; padding-inline: 10px; white-space: nowrap; }
+.mehendi .mehendi__info .btn--ghost { background: transparent; color: var(--m-pink-deep); box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* henna cone (desktop heading side) */
+.mehendi .mehendi__cone { display: none; }
+.mehendi .mehendi__cone-svg { width: 100%; height: auto; overflow: visible; }
+.mehendi .mehendi__cone-body { transform-box: view-box; transform-origin: 96px 130px; animation: mehendi-cone 7s ease-in-out infinite; }
+@keyframes mehendi-cone { 0%, 100% { transform: rotate(0) translate(0, 0); } 30% { transform: rotate(-6deg) translate(-6px, 4px); } 55% { transform: rotate(4deg) translate(-12px, 10px); } }
+.mehendi .mehendi__cone-dot { animation: mehendi-glint 2.4s ease-in-out infinite; }
+
+/* ── desktop ──────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .mehendi .sec-head { margin-bottom: 8px; }
+  .mehendi .mehendi__grid { grid-template-columns: 1fr 1fr; align-items: start; gap: 56px; }
+  .mehendi .mehendi__side { padding-top: clamp(56px, 7vw, 110px); }
+  .mehendi .mehendi__hand-wrap { width: min(36vw, 380px); }
+  .mehendi .mehendi__side { gap: 36px; }
+  .mehendi .mehendi__quote { max-width: none; width: 100%; }
+  .mehendi .mehendi__info { max-width: none; }
+  .mehendi .mehendi__jhoola { position: absolute; top: -118px; right: 0; width: 210px; z-index: 1; }
+  .mehendi .mehendi__jhoola-tip { white-space: nowrap; letter-spacing: .14em; }
+  .mehendi .mehendi__cone { display: block; position: absolute; top: -20px; left: 10px; width: 190px; opacity: .95; }
+}
+@media (min-width: 1200px) {
+  .mehendi .mehendi__jhoola { width: 230px; right: 10px; }
+  .mehendi .mehendi__cone { left: 30px; width: 210px; }
+}

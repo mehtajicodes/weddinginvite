@@ -1,31 +1,22 @@
 {
-  "name": "wedding-invite",
+  "name": "raman-weds-radhika",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "check": "node scripts/check.mjs"
+    "shot": "node scripts/shot.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
+    "framer-motion": "^11.18.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@fontsource/montserrat": "^5.3.0",
-    "@fontsource/playfair-display": "^5.3.0",
     "@vitejs/plugin-react": "^4.7.0",
-    "autoprefixer": "^10.7.0",
-    "postcss": "^8.5.33",
-    "puppeteer-core": "^25.19.0",
-    "tailwindcss": "^3.4.19",
-    "vite": "^5.4.21",
-    "vite-plugin-singlefile": "^2.3.4"
-  },
-  "type": "module",
-  "private": true
+    "puppeteer-core": "^24.43.1",
+    "vite": "^5.4.21"
+  }
 }

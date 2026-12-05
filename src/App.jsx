@@ -1,71 +1,83 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AssetProvider, useAssets } from './lib/assets'
-import { music } from './lib/music'
-import { fx } from './lib/fx'
-import BookOpening from './sections/BookOpening'
-import Hero from './sections/Hero'
-import SaveTheDate from './sections/SaveTheDate'
-import Festivities from './sections/Festivities'
-import OurStory from './sections/OurStory'
-import Reception from './sections/Reception'
-import Location from './sections/Location'
-import Closing from './sections/Closing'
-import Decor from './components/Decor'
-import FxCanvas from './components/FxCanvas'
-import MusicButton from './components/MusicButton'
+import { Fragment, lazy, useEffect, useRef } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { InviteProvider, useInvite } from './lib/invite.jsx'
+import FxCanvas from './components/FxCanvas.jsx'
+import SectionBoundary from './components/SectionBoundary.jsx'
+import Seam from './components/Seam.jsx'
 
-// Stages: 'cover' (loader → book, tap to open) → 'opening' (cover swings, camera zooms)
-//         → 'revealing' (page underneath is live, book overlay fading) → 'open' (overlay gone)
-function Invite() {
-  const { ready } = useAssets()
-  const [stage, setStage] = useState('cover')
+/* Page order. Each section is its own file in src/sections/ with its own CSS. */
+const SECTIONS = [
+  ['hero', lazy(() => import('./sections/Hero.jsx'))],
+  ['invitation', lazy(() => import('./sections/Invitation.jsx'))],
+  ['couple', lazy(() => import('./sections/Couple.jsx'))],
+  ['family', lazy(() => import('./sections/Family.jsx'))],
+  ['countdown', lazy(() => import('./sections/Countdown.jsx'))],
+  ['itinerary', lazy(() => import('./sections/Itinerary.jsx'))],
+  ['devdarshan', lazy(() => import('./sections/DevDarshan.jsx'))],
+  ['haldi', lazy(() => import('./sections/Haldi.jsx'))],
+  ['mehendi', lazy(() => import('./sections/Mehendi.jsx'))],
+  ['sangeet', lazy(() => import('./sections/Sangeet.jsx'))],
+  ['ring', lazy(() => import('./sections/Ring.jsx'))],
+  ['baraat', lazy(() => import('./sections/Baraat.jsx'))],
+  ['phere', lazy(() => import('./sections/Phere.jsx'))],
+  ['reception', lazy(() => import('./sections/Reception.jsx'))],
+  ['venue', lazy(() => import('./sections/Venue.jsx'))],
+  ['rsvp', lazy(() => import('./sections/Rsvp.jsx'))],
+  ['closing', lazy(() => import('./sections/Closing.jsx'))],
+]
 
-  // Lock scrolling until the book has been opened.
+/* Sections whose top edge meets a clashing background get a gold ornamental seam above them. */
+const SEAM_BEFORE = new Set(['invitation', 'sangeet', 'phere', 'reception', 'venue'])
+
+const Envelope = lazy(() => import('./sections/Envelope.jsx'))
+const Chrome = lazy(() => import('./components/Chrome.jsx')) // music button, section dock, scroll progress
+
+/* Marks sections that are well outside the viewport with .is-offscreen, which pauses all of
+   their CSS loops (rule in base.css). Lazy sections are picked up as they mount. */
+function usePauseOffscreen(ref) {
   useEffect(() => {
-    const lock = stage === 'cover' || stage === 'opening'
-    document.documentElement.style.overflow = lock ? 'hidden' : ''
-    document.body.style.overflow = lock ? 'hidden' : ''
-    if (lock) window.scrollTo(0, 0)
-  }, [stage])
+    const main = ref.current
+    if (!main || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
+      { rootMargin: '25% 0px' },
+    )
+    const seen = new WeakSet()
+    const scan = () => main.querySelectorAll(':scope > .sec').forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el) } })
+    scan()
+    const mo = new MutationObserver(scan)
+    mo.observe(main, { childList: true })
+    return () => { io.disconnect(); mo.disconnect() }
+  }, [ref])
+}
 
-  const onOpen = useCallback(() => {
-    if (stage !== 'cover') return
-    setStage('opening')
-    music.fadeIn() // must run inside the tap for mobile autoplay rules
-    fx.petalShower({ duration: 4200, count: 70 })
-  }, [stage])
-  const onReveal = useCallback(() => setStage('revealing'), [])
-  const onDone = useCallback(() => setStage('open'), [])
-
-  const live = stage === 'revealing' || stage === 'open'
-
+/* While the envelope is still sealed, the page behind it is inert (no Tab / screen-reader access).
+   React 18 has no `inert` prop type, so pass it as an empty-string attribute. */
+function InviteMain() {
+  const { opened } = useInvite()
+  const ref = useRef(null)
+  usePauseOffscreen(ref)
   return (
-    <>
-      {ready && (
-        <main className="page-paper relative mx-auto w-full max-w-phone overflow-x-clip shadow-[0_0_60px_rgba(110,31,47,0.12)]">
-          <Decor active={live} />
-          <Hero start={live} />
-          <SaveTheDate />
-          <Festivities />
-          <OurStory />
-          <Reception />
-          <Location />
-          <Closing />
-        </main>
-      )}
-      {stage !== 'open' && (
-        <BookOpening stage={stage} onOpen={onOpen} onReveal={onReveal} onDone={onDone} />
-      )}
-      <FxCanvas />
-      {live && <MusicButton />}
-    </>
+    <main id="invite" ref={ref} inert={opened ? undefined : ''}>
+      {SECTIONS.map(([id, Sec]) => (
+        <Fragment key={id}>
+          {SEAM_BEFORE.has(id) && <Seam />}
+          <SectionBoundary id={id}><Sec /></SectionBoundary>
+        </Fragment>
+      ))}
+    </main>
   )
 }
 
 export default function App() {
   return (
-    <AssetProvider>
-      <Invite />
-    </AssetProvider>
+    <MotionConfig reducedMotion="user">
+      <InviteProvider>
+        <SectionBoundary id="envelope"><Envelope /></SectionBoundary>
+        <InviteMain />
+        <SectionBoundary id="chrome"><Chrome /></SectionBoundary>
+        <FxCanvas />
+      </InviteProvider>
+    </MotionConfig>
   )
 }

@@ -1,0 +1,319 @@
+/* .sangeet — Dance Night. Dark party sky, neon pinks / violets / cyans. Every selector prefixed. */
+.sangeet {
+  --sg-beat: .5s;              /* 120 BPM — every beat-synced loop derives from this */
+  --sg-pink: #ff2e93;
+  --sg-magenta: #ff4fd8;
+  --sg-violet: #8b3dff;
+  --sg-cyan: #5ff3ff;
+  --sg-gold: #ffd36b;
+  --sg-ink: #f3ecff;
+  --sh-accent: var(--sg-cyan);
+  --sh-title: #ffe9f8;
+  --sh-sub: #e4d6ff;
+  color: var(--sg-ink);
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(139, 61, 255, .35), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 46, 147, .22), transparent 70%),
+    linear-gradient(180deg, #140b2e 0%, #1f0d45 40%, #2a0f52 70%, #170826 100%);
+  padding-top: clamp(176px, 36vw, 240px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── background rig ───────────────────────────────────────────────────── */
+.sangeet .sangeet__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sangeet .sangeet__stars-wrap { position: absolute; inset: -60px 0; }
+.sangeet .sangeet__stars { position: absolute; inset: 0; }
+.sangeet .sangeet__stars i {
+  position: absolute; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .8);
+  animation: sangeet-twinkle 3s ease-in-out infinite;
+}
+@keyframes sangeet-twinkle { 0%, 100% { opacity: .15; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+
+/* disco-ball specks: each orbits the ball's position on its own tiny layer */
+.sangeet .sangeet__specks { position: absolute; left: 50%; top: 110px; width: 0; height: 0; }
+.sangeet .sangeet__specks i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; opacity: .5;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .55);
+  transform: rotate(var(--a)) translateX(var(--r));
+  animation: sangeet-orbit 56s linear infinite, sangeet-speck calc(var(--sg-beat) * 4) ease-in-out infinite;
+  animation-delay: 0s, var(--d);
+}
+@keyframes sangeet-orbit {
+  from { transform: rotate(var(--a)) translateX(var(--r)); }
+  to { transform: rotate(calc(var(--a) + 360deg)) translateX(var(--r)); }
+}
+@keyframes sangeet-speck { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
+
+/* stage spotlights: soft-edged conic wedges (no blur filter) that sweep from the rig */
+.sangeet .sangeet__beams { position: absolute; left: 0; right: 0; top: -8%; height: 90%; transform-origin: 50% 0; }
+.sangeet .sangeet__beam {
+  position: absolute; top: 0; width: clamp(380px, 100vw, 720px); height: 100%;
+  margin-left: calc(clamp(380px, 100vw, 720px) / -2);
+  transform-origin: 50% 0;
+  mix-blend-mode: screen;
+  opacity: .5;
+  animation: sangeet-sweep 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.sangeet .sangeet__beam::before {
+  content: ''; position: absolute; inset: 0;
+  background: conic-gradient(from 170deg at 50% 0, transparent 0deg, color-mix(in srgb, var(--c) 45%, transparent) 6deg, var(--c) 10deg, color-mix(in srgb, var(--c) 45%, transparent) 14deg, transparent 20deg, transparent 360deg);
+  -webkit-mask: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 90%);
+          mask: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 90%);
+}
+/* lamp head glinting at the top of each beam, pulsing on the beat */
+.sangeet .sangeet__beam::after {
+  content: ''; position: absolute; left: 50%; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--c) 45%, transparent 70%);
+  animation: sangeet-pulse var(--sg-beat) ease-out infinite;
+}
+@keyframes sangeet-sweep {
+  from { transform: rotate(var(--from)); }
+  to { transform: rotate(var(--to)); }
+}
+
+.sangeet .sangeet__pulse {
+  position: absolute; inset: 0;
+  background: radial-gradient(60% 40% at 50% 62%, rgba(255, 79, 216, .22), transparent 70%);
+  animation: sangeet-pulse var(--sg-beat) ease-out infinite;
+}
+@keyframes sangeet-pulse { 0% { opacity: 1; } 60%, 100% { opacity: .25; } }
+.sangeet .sangeet__haze {
+  position: absolute; left: -10%; right: -10%; bottom: 0; height: 45%;
+  background: radial-gradient(60% 70% at 50% 100%, rgba(139, 61, 255, .45), transparent 70%);
+}
+
+/* tap flash */
+.sangeet .sangeet__flash {
+  position: absolute; z-index: 5; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .85) 0, rgba(255, 79, 216, .5) 30%, rgba(95, 243, 255, .2) 55%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.sangeet .sangeet__strobe { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #fff; mix-blend-mode: overlay; }
+
+/* ── disco ball ───────────────────────────────────────────────────────── */
+.sangeet .sangeet__ball {
+  position: absolute; top: 0; left: 50%; z-index: 3; width: clamp(104px, 26vw, 150px); margin-left: calc(clamp(104px, 26vw, 150px) / -2);
+  pointer-events: none;
+}
+.sangeet .sangeet__ball-sway { transform-origin: 50% 0; animation: sangeet-ball-sway 6s ease-in-out infinite; }
+@keyframes sangeet-ball-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.sangeet .sangeet__ball-svg { width: 100%; height: auto; overflow: visible; }
+.sangeet .sangeet__tiles { animation: sangeet-tiles 5s linear infinite; }
+@keyframes sangeet-tiles { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+.sangeet .sangeet__glint { transform-box: fill-box; transform-origin: 50% 50%; animation: sangeet-glint 1.8s ease-in-out infinite; }
+@keyframes sangeet-glint { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.sangeet .sangeet__ball-glow { animation: sangeet-pulse var(--sg-beat) ease-out infinite; }
+
+/* ── neon sign heading ────────────────────────────────────────────────── */
+.sangeet .sangeet__sign {
+  position: relative; max-width: 640px; margin: 0 auto clamp(40px, 8vw, 64px);
+  padding: clamp(22px, 5vw, 34px) clamp(12px, 4vw, 34px) clamp(18px, 4vw, 26px);
+  border-radius: 28px;
+  border: 2px solid rgba(95, 243, 255, .9);
+  background: linear-gradient(180deg, rgba(20, 11, 46, .55), rgba(42, 15, 82, .35));
+  box-shadow:
+    0 0 0 1px rgba(95, 243, 255, .25),
+    0 0 14px rgba(95, 243, 255, .55),
+    0 0 40px rgba(95, 243, 255, .25),
+    inset 0 0 18px rgba(95, 243, 255, .3);
+  animation: sangeet-sign-glow var(--sg-beat) ease-out infinite;
+}
+@keyframes sangeet-sign-glow {
+  0% { border-color: #b6fbff; }
+  50%, 100% { border-color: rgba(95, 243, 255, .75); }
+}
+.sangeet .sangeet__sign-bolt {
+  position: absolute; top: -26px; width: 2px; height: 26px; background: linear-gradient(#5e4f8f, #b9a7e6);
+}
+.sangeet .sangeet__sign-bolt::after { content: ''; position: absolute; bottom: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #c9bdf0; }
+.sangeet .sangeet__sign-bolt--l { left: 22%; }
+.sangeet .sangeet__sign-bolt--r { right: 22%; }
+.sangeet .sec-head { margin-bottom: 0; }
+.sangeet .sec-head__hindi {
+  color: #c9fbff;
+  text-shadow: 0 0 6px var(--sg-cyan), 0 0 18px rgba(95, 243, 255, .7);
+}
+.sangeet .sec-head__kicker { color: #e9d8ff; text-shadow: 0 0 8px var(--sg-violet), 0 0 18px var(--sg-violet); letter-spacing: .4em; }
+.sangeet .sec-head__title {
+  color: #ffeefa;
+  font-size: clamp(3.1rem, 15vw, 5.4rem);
+  line-height: 1.15;
+  padding: 0 .1em;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 9px var(--sg-magenta),
+    0 0 20px var(--sg-magenta),
+    0 0 38px var(--sg-pink),
+    0 0 70px var(--sg-violet);
+  animation: sangeet-neon 7s linear infinite;
+}
+/* authentic sign flicker: mostly lit, a few sharp stutters, one dim moment */
+@keyframes sangeet-neon {
+  0%, 17%, 19.5%, 21%, 55%, 57.5%, 69%, 72.5%, 100% {
+    color: #fff3fc;
+    text-shadow: 0 0 3px #fff, 0 0 9px var(--sg-magenta), 0 0 20px var(--sg-magenta), 0 0 38px var(--sg-pink), 0 0 70px var(--sg-violet);
+  }
+  18%, 20.5%, 56.5% { color: #5a2b55; text-shadow: none; }
+  70%, 71.5% { color: #f7c9ea; text-shadow: 0 0 3px #fff, 0 0 8px var(--sg-magenta), 0 0 14px var(--sg-pink); }
+}
+.sangeet .sec-head__sub { color: #eadfff; text-shadow: 0 1px 10px rgba(20, 11, 46, .9); }
+.sangeet .sec-head .divider { color: var(--sg-magenta); filter: drop-shadow(0 0 4px var(--sg-magenta)); }
+
+/* ── stage ────────────────────────────────────────────────────────────── */
+.sangeet .sangeet__grid { display: grid; gap: clamp(36px, 8vw, 56px); }
+.sangeet .sangeet__stage {
+  position: relative; width: 100%; max-width: 480px; margin: 0 auto;
+  display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 10px 14px;
+}
+.sangeet .sangeet__dancers { position: relative; grid-column: 1 / -1; z-index: 1; }
+.sangeet .sangeet__dancers-svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 79, 216, .45)); }
+.sangeet .sangeet__floor {
+  position: absolute; left: -8%; right: -8%; top: 64%; height: 46%; z-index: 0;
+  transform: perspective(320px) rotateX(58deg);
+  transform-origin: 50% 0;
+  background: radial-gradient(60% 80% at 50% 10%, rgba(255, 79, 216, .5), rgba(139, 61, 255, .25) 50%, transparent 80%);
+  -webkit-mask: radial-gradient(70% 90% at 50% 0, #000 40%, transparent 75%);
+          mask: radial-gradient(70% 90% at 50% 0, #000 40%, transparent 75%);
+}
+/* two neon grids (cyan/pink and violet/cyan) that swap on the beat — stays on-palette */
+.sangeet .sangeet__floor::before, .sangeet .sangeet__floor::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 32px, var(--g1) 32px 34px),
+    repeating-linear-gradient(0deg, transparent 0 32px, var(--g2) 32px 34px);
+}
+.sangeet .sangeet__floor::before { --g1: rgba(95, 243, 255, .55); --g2: rgba(255, 79, 216, .55); }
+.sangeet .sangeet__floor::after {
+  --g1: rgba(255, 79, 216, .7); --g2: rgba(139, 61, 255, .7);
+  opacity: 0;
+  animation: sangeet-floor calc(var(--sg-beat) * 2) step-end infinite;
+}
+@keyframes sangeet-floor { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+.sangeet .sangeet__pool { opacity: .3; transform-box: fill-box; transform-origin: 50% 50%; animation: sangeet-pool var(--sg-beat) ease-out infinite; }
+@keyframes sangeet-pool { 0% { opacity: .55; transform: scaleX(1.08); } 70%, 100% { opacity: .25; transform: scaleX(1); } }
+.sangeet .sangeet__rumaal { transform-box: fill-box; transform-origin: 0 100%; animation: sangeet-rumaal calc(var(--sg-beat) / 2) ease-in-out infinite alternate; }
+@keyframes sangeet-rumaal { from { transform: rotate(-8deg) scaleX(.9); } to { transform: rotate(10deg) scaleX(1.06); } }
+
+/* him — bhangra */
+.sangeet .sangeet__him, .sangeet .sangeet__her { transform-box: view-box; }
+.sangeet .sangeet__him { animation: sangeet-hop var(--sg-beat) ease-in-out infinite alternate; }
+@keyframes sangeet-hop { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+.sangeet .sangeet__torso-him { animation: sangeet-shrug var(--sg-beat) ease-in-out infinite alternate; }
+@keyframes sangeet-shrug { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.sangeet .sangeet__arm-l { transform-box: view-box; transform-origin: 92px 84px; animation: sangeet-arm-l var(--sg-beat) ease-in-out infinite alternate; }
+.sangeet .sangeet__arm-r { transform-box: view-box; transform-origin: 120px 84px; animation: sangeet-arm-r var(--sg-beat) ease-in-out infinite alternate; }
+@keyframes sangeet-arm-l { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+@keyframes sangeet-arm-r { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+.sangeet .sangeet__leg-r { transform-box: view-box; transform-origin: 117px 150px; animation: sangeet-knee calc(var(--sg-beat) * 2) ease-in-out infinite; }
+@keyframes sangeet-knee { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-16deg); } }
+
+/* her — garba */
+.sangeet .sangeet__her { animation: sangeet-step calc(var(--sg-beat) * 4) ease-in-out infinite; }
+@keyframes sangeet-step { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px) translateY(-2px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px) translateY(-2px); } }
+.sangeet .sangeet__torso-her { transform-box: view-box; transform-origin: 211px 112px; animation: sangeet-sway calc(var(--sg-beat) * 2) ease-in-out infinite alternate; }
+@keyframes sangeet-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.sangeet .sangeet__arm-up { transform-box: view-box; transform-origin: 206px 88px; animation: sangeet-arm-up calc(var(--sg-beat) * 2) ease-in-out infinite alternate; }
+@keyframes sangeet-arm-up { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+.sangeet .sangeet__arm-bend { transform-box: view-box; transform-origin: 200px 86px; animation: sangeet-arm-bend var(--sg-beat) ease-in-out infinite alternate; }
+@keyframes sangeet-arm-bend { from { transform: rotate(8deg); } to { transform: rotate(-10deg); } }
+.sangeet .sangeet__skirt { transform-box: view-box; transform-origin: 212px 112px; animation: sangeet-twirl calc(var(--sg-beat) * 2) ease-in-out infinite alternate; }
+@keyframes sangeet-twirl { from { transform: skewX(-7deg) scaleX(.96); } to { transform: skewX(7deg) scaleX(1.05); } }
+.sangeet .sangeet__dupatta { transform-box: view-box; transform-origin: 222px 80px; animation: sangeet-sway calc(var(--sg-beat) * 2) ease-in-out infinite alternate-reverse; }
+
+.sangeet .sangeet__note { transform-box: fill-box; animation: sangeet-note calc(var(--sg-beat) * 6) ease-in-out infinite; opacity: 0; }
+.sangeet .sangeet__note.n2 { animation-delay: calc(var(--sg-beat) * -2); fill: var(--sg-cyan); }
+.sangeet .sangeet__note.n3 { animation-delay: calc(var(--sg-beat) * -4); fill: var(--sg-magenta); }
+.sangeet .sangeet__note.n4 { animation-delay: calc(var(--sg-beat) * -3); fill: #b98cff; }
+@keyframes sangeet-note { 0% { opacity: 0; transform: translateY(16px) rotate(-10deg); } 25%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) rotate(12deg); } }
+
+/* dhol */
+.sangeet .sangeet__dhol {
+  position: relative; width: clamp(104px, 30vw, 136px); min-height: 44px; padding: 0; z-index: 2;
+  display: grid; place-items: center;
+}
+.sangeet .sangeet__dhol-svg { position: relative; width: 100%; height: auto; overflow: visible; animation: sangeet-thump var(--sg-beat) ease-out infinite; }
+@keyframes sangeet-thump { 0% { transform: scale(1.07); } 40%, 100% { transform: scale(1); } }
+.sangeet .sangeet__dhol:active .sangeet__dhol-svg { transform: scale(.94); }
+.sangeet .sangeet__dhol:focus-visible { outline: 2px dashed var(--sg-cyan); outline-offset: 6px; border-radius: 16px; }
+.sangeet .sangeet__ring {
+  position: absolute; left: 50%; top: 50%; width: 90%; aspect-ratio: 1; margin: -45% 0 0 -45%; border-radius: 50%;
+  border: 2px solid var(--sg-magenta);
+  box-shadow: 0 0 12px var(--sg-magenta);
+  opacity: 0;
+  animation: sangeet-ring calc(var(--sg-beat) * 3) ease-out infinite;
+}
+.sangeet .sangeet__ring:nth-child(2) { animation-delay: var(--sg-beat); border-color: var(--sg-cyan); box-shadow: 0 0 12px var(--sg-cyan); }
+.sangeet .sangeet__ring:nth-child(3) { animation-delay: calc(var(--sg-beat) * 2); border-color: var(--sg-violet); box-shadow: 0 0 12px var(--sg-violet); }
+@keyframes sangeet-ring { 0% { transform: scale(.45); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.sangeet .sangeet__stick { transform-box: view-box; }
+.sangeet .sangeet__stick--a { transform-origin: -6px 6px; animation: sangeet-hit-a var(--sg-beat) ease-in infinite; }
+.sangeet .sangeet__stick--b { transform-origin: 150px 4px; animation: sangeet-hit-b calc(var(--sg-beat) * 2) ease-in infinite; }
+@keyframes sangeet-hit-a { 0% { transform: rotate(0); } 50% { transform: rotate(-22deg); } 100% { transform: rotate(0); } }
+@keyframes sangeet-hit-b { 0%, 50% { transform: rotate(0); } 75% { transform: rotate(24deg); } 100% { transform: rotate(0); } }
+
+/* equalizer */
+.sangeet .sangeet__eq { display: flex; align-items: flex-end; gap: 3px; height: 62px; padding-bottom: 6px; }
+.sangeet .sangeet__eq i {
+  flex: 1; height: 100%; border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(0deg, var(--sg-cyan), var(--sg-violet) 55%, var(--sg-magenta));
+  box-shadow: 0 0 8px rgba(255, 79, 216, .45);
+  transform-origin: 50% 100%;
+  animation-iteration-count: infinite; animation-timing-function: ease-in-out;
+}
+@keyframes sangeet-eq0 { 0%, 100% { transform: scaleY(.18); } 50% { transform: scaleY(var(--h)); } }
+@keyframes sangeet-eq1 { 0%, 100% { transform: scaleY(.3); } 25% { transform: scaleY(var(--h)); } 50% { transform: scaleY(.15); } 75% { transform: scaleY(calc(var(--h) * .75)); } }
+@keyframes sangeet-eq2 { 0%, 100% { transform: scaleY(var(--h)); } 50% { transform: scaleY(.25); } }
+
+/* ── copy + details ───────────────────────────────────────────────────── */
+.sangeet .sangeet__side { display: grid; gap: clamp(24px, 6vw, 34px); }
+.sangeet .sangeet__copy { display: grid; gap: 14px; text-align: center; max-width: 520px; margin: 0 auto; }
+.sangeet .sangeet__desc {
+  font-family: var(--f-serif); font-size: clamp(1.18rem, 4.6vw, 1.4rem); line-height: 1.45; color: #f6f0ff;
+}
+.sangeet .sangeet__cta {
+  justify-self: center; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 8px 18px; border-radius: 999px;
+  font-family: var(--f-display); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: #fff;
+  background: rgba(255, 79, 216, .12);
+  border: 1px solid rgba(255, 79, 216, .6);
+  box-shadow: 0 0 16px rgba(255, 79, 216, .3), inset 0 0 10px rgba(255, 79, 216, .2);
+}
+.sangeet .sangeet__count {
+  display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px;
+  font-family: var(--f-sans); font-size: .7rem; letter-spacing: 0; color: #140b2e; background: var(--sg-cyan); box-shadow: 0 0 10px var(--sg-cyan);
+}
+.sangeet .sangeet__cta-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sg-magenta); box-shadow: 0 0 8px var(--sg-magenta); animation: sangeet-pulse var(--sg-beat) ease-out infinite; }
+.sangeet .sangeet__tag { font-family: var(--f-display); font-size: .8rem; letter-spacing: .18em; color: var(--sg-cyan); text-shadow: 0 0 10px rgba(95, 243, 255, .6); }
+
+/* EventInfo — dark glass + neon */
+.sangeet .event-info.sangeet__info {
+  --ei-bg: rgba(18, 9, 42, .72);
+  --ei-ink: #f3ecff;
+  --ei-accent: #7ff6ff;
+  --ei-line: rgba(255, 79, 216, .45);
+  width: 100%; cursor: default;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px rgba(95, 243, 255, .12), 0 0 30px -6px rgba(255, 79, 216, .4), 0 24px 50px -20px rgba(0, 0, 0, .7);
+}
+.sangeet .sangeet__info .event-info__label { opacity: 1; }
+.sangeet .sangeet__info .event-info__value small { opacity: .82; }
+.sangeet .sangeet__info .event-info__swatches i { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5), 0 0 8px currentColor; }
+.sangeet .sangeet__info .btn {
+  font-size: .66rem; letter-spacing: .1em; padding-inline: 10px; white-space: nowrap;
+  background: linear-gradient(135deg, var(--sg-pink), var(--sg-violet));
+  color: #fff; box-shadow: 0 0 18px rgba(255, 46, 147, .45);
+}
+.sangeet .sangeet__info .btn--ghost { background: transparent; color: var(--sg-cyan); box-shadow: inset 0 0 0 1.5px currentColor, 0 0 14px rgba(95, 243, 255, .25); }
+.sangeet .sangeet__info .btn:focus-visible { outline-color: var(--sg-cyan); }
+
+/* ── desktop ──────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .sangeet .sangeet__grid { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 64px; }
+  .sangeet .sangeet__stage { max-width: 520px; }
+  .sangeet .sangeet__copy { text-align: left; margin: 0; }
+  .sangeet .sangeet__cta { justify-self: start; }
+}

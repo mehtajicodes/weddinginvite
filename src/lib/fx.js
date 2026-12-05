@@ -1,132 +1,136 @@
-// Lightweight particle system on ONE fixed canvas: falling petals + petal/confetti bursts.
-// The rAF loop only runs while particles (or emitters) exist. Frame-rate independent (dt),
-// so it stays smooth with iOS Low Power Mode (30fps) and Android battery saver.
+/* Global particle layer (one fixed canvas, rendered by <FxCanvas/> in App).
+   import { fx } from '../lib/fx.js'
+   fx.burst(x, y, { count, colors, kind: 'petal'|'confetti'|'spark', spread, power })  — x/y are viewport px
+   fx.rain({ count, colors, kind })   — a shower falling from the top of the screen
+   fx.ambient(true|false)             — gentle continuous petal fall                                     */
+const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const DEFAULT_COLORS = ['#f7b32b', '#f28c28', '#e75480', '#c1121f', '#ffd166']
 
-const MAX = 190
-const CONFETTI = ['#c9a45c', '#ead7a8', '#6e1f2f', '#e79aa6', '#f6e1dc', '#b3202f']
-
-let canvas = null
 let ctx = null
-let imgs = []
-let dpr = 1
-let W = 0
-let H = 0
+let cvs = null
 let parts = []
-let emitters = []
 let raf = 0
-let last = 0
-const pending = []
-
-const rand = (a, b) => a + Math.random() * (b - a)
+let ambientOn = false
+let lastAmbient = 0
+let dpr = 1
+const AMBIENT_MS = 1500
 
 function resize() {
-  if (!canvas) return
+  if (!cvs) return
   dpr = Math.min(window.devicePixelRatio || 1, 2)
-  W = window.innerWidth
-  H = window.innerHeight
-  canvas.width = Math.round(W * dpr)
-  canvas.height = Math.round(H * dpr)
+  cvs.width = innerWidth * dpr
+  cvs.height = innerHeight * dpr
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
-function petal(x, y, vx, vy, life = 7) {
-  if (parts.length >= MAX || !imgs.length) return
-  parts.push({
-    k: 0, img: imgs[(Math.random() * imgs.length) | 0], x, y, vx, vy,
-    s: rand(14, 26), r: rand(0, 6.28), vr: rand(-2.2, 2.2), fl: rand(0, 6.28), vf: rand(2, 4.5),
-    sw: rand(0.8, 1.8), sa: rand(18, 46), g: rand(26, 60), drag: 0.6, age: 0, life,
-  })
-}
-function confetto(x, y, vx, vy) {
-  if (parts.length >= MAX) return
-  parts.push({
-    k: 1, c: CONFETTI[(Math.random() * CONFETTI.length) | 0], x, y, vx, vy,
-    w: rand(5, 9), h: rand(8, 13), round: Math.random() < 0.3, r: rand(0, 6.28), vr: rand(-6, 6),
-    fl: rand(0, 6.28), vf: rand(6, 12), sw: 0, sa: 0, g: 340, drag: 1.6, age: 0, life: rand(2.4, 3.4),
-  })
-}
-
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016)
-  last = now
-  // emitters (petal showers)
-  for (let i = emitters.length - 1; i >= 0; i--) {
-    const e = emitters[i]
-    e.t += dt
-    e.acc += e.rate * dt
-    while (e.acc >= 1) {
-      e.acc -= 1
-      petal(rand(-20, W + 20), rand(-60, -20), rand(-15, 25), rand(30, 80))
-    }
-    if (e.t >= e.dur) emitters.splice(i, 1)
+function make(x, y, o, k) {
+  const ang = o.angle ?? -Math.PI / 2
+  const spread = o.spread ?? Math.PI * 2
+  const a = ang + (Math.random() - 0.5) * spread
+  const p = (o.power ?? 7) * (0.4 + Math.random() * 0.8)
+  return {
+    x, y,
+    vx: Math.cos(a) * p, vy: Math.sin(a) * p,
+    g: o.gravity ?? (k === 'spark' ? 0.06 : 0.12),
+    drag: k === 'petal' ? 0.985 : 0.99,
+    size: (o.size ?? (k === 'spark' ? 2.2 : 7)) * (0.6 + Math.random() * 0.8),
+    rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.25,
+    sway: Math.random() * 6.28,
+    color: (o.colors || DEFAULT_COLORS)[(Math.random() * (o.colors || DEFAULT_COLORS).length) | 0],
+    life: 0, max: o.life ?? (k === 'spark' ? 70 : 260) + Math.random() * 60,
+    kind: k,
+    alpha: o.alpha ?? 1,
   }
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i]
-    p.age += dt
-    const damp = Math.exp(-p.drag * dt)
-    p.vx *= damp
-    p.vy = p.vy * damp + p.g * dt
-    p.x += (p.vx + Math.sin(p.age * p.sw * 3.14) * p.sa) * dt
-    p.y += p.vy * dt
-    p.r += p.vr * dt
-    p.fl += p.vf * dt
-    if (p.age > p.life || p.y > H + 50) { parts.splice(i, 1); continue }
-    const fade = Math.min(1, (p.life - p.age) / 0.8)
-    ctx.globalAlpha = fade
-    const c = Math.cos(p.r), s = Math.sin(p.r), f = Math.cos(p.fl)
-    ctx.setTransform(c * f * dpr, s * f * dpr, -s * dpr, c * dpr, p.x * dpr, p.y * dpr)
-    if (p.k === 0) {
-      ctx.drawImage(p.img, -p.s / 2, -p.s / 2, p.s, p.s)
-    } else {
-      ctx.fillStyle = p.c
-      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.283); ctx.fill() }
-      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h)
-    }
+}
+
+function drawPart(p) {
+  const fade = Math.min(1, (p.max - p.life) / 40) * p.alpha
+  ctx.globalAlpha = fade
+  ctx.save()
+  ctx.translate(p.x, p.y)
+  ctx.rotate(p.rot)
+  ctx.fillStyle = p.color
+  if (p.kind === 'petal') {
+    ctx.beginPath()
+    ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = fade * 0.35
+    ctx.fillStyle = '#fff'
+    ctx.beginPath()
+    ctx.ellipse(-p.size * 0.3, -p.size * 0.12, p.size * 0.4, p.size * 0.16, 0, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (p.kind === 'spark') {
+    ctx.shadowColor = p.color
+    ctx.shadowBlur = 8
+    ctx.beginPath()
+    ctx.arc(0, 0, p.size, 0, Math.PI * 2)
+    ctx.fill()
+  } else {
+    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2)
+  }
+  ctx.restore()
+}
+
+// Physics is tuned for 60fps; `k` scales each step by real elapsed time so petals move at the
+// same speed on 60Hz, 120Hz and slow/throttled devices.
+let lastT = 0
+function tick(t) {
+  raf = 0
+  if (!ctx) return
+  const k = lastT ? Math.min(Math.max((t - lastT) / 16.667, 0.25), 3) : 1
+  lastT = t
+  ctx.clearRect(0, 0, innerWidth, innerHeight)
+  // ambient fall: sparse and slightly translucent so petals never bury body text
+  if (ambientOn && !document.hidden && t - lastAmbient > AMBIENT_MS) {
+    lastAmbient = t
+    parts.push(make(Math.random() * innerWidth, -20, { angle: Math.PI / 2, spread: 0.6, power: 1, gravity: 0.012, life: 900, size: 5, alpha: 0.75 }, 'petal'))
+  }
+  parts = parts.filter((p) => p.life < p.max && p.y < innerHeight + 40)
+  for (const p of parts) {
+    const drag = Math.pow(p.drag, k)
+    p.life += k
+    p.vx *= drag
+    p.vy = p.vy * drag + p.g * k
+    if (p.kind === 'petal') { p.sway += 0.04 * k; p.vy = Math.min(p.vy, 1.6); p.x += Math.sin(p.sway) * 0.8 * k }
+    p.x += p.vx * k
+    p.y += p.vy * k
+    p.rot += p.vr * k
+    drawPart(p)
   }
   ctx.globalAlpha = 1
-  if (parts.length || emitters.length) raf = requestAnimationFrame(frame)
-  else { raf = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height) }
+  if (parts.length || ambientOn) raf = requestAnimationFrame(tick)
+  else lastT = 0
 }
-
-function kick() {
-  if (!raf && ctx) { last = performance.now(); raf = requestAnimationFrame(frame) }
-}
+const kick = () => { if (!raf && ctx) { lastT = 0; raf = requestAnimationFrame(tick) } }
 
 export const fx = {
-  /** Petals drifting down over the whole screen. */
-  petalShower({ duration = 4000, count = 60 } = {}) {
-    if (!ctx) { pending.push(() => fx.petalShower({ duration, count })); return }
-    emitters.push({ t: 0, dur: duration / 1000, rate: count / (duration / 1000), acc: 0 })
+  attach(canvas) {
+    cvs = canvas
+    ctx = canvas.getContext('2d')
+    resize()
+    window.addEventListener('resize', resize)
+    kick()
+    return () => { window.removeEventListener('resize', resize); cancelAnimationFrame(raf); raf = 0; ctx = null; cvs = null }
+  },
+  burst(x, y, o = {}) {
+    if (reduced) return
+    const k = o.kind || 'petal'
+    const n = Math.min(o.count ?? 40, 160)
+    for (let i = 0; i < n; i++) parts.push(make(x, y, o, k))
     kick()
   },
-  /** Radial burst of petals and/or confetti from viewport point (x, y). */
-  burst(x, y, { count = 50, petals = true, confetti = true } = {}) {
-    if (!ctx) { pending.push(() => fx.burst(x, y, { count, petals, confetti })); return }
-    for (let i = 0; i < count; i++) {
-      const a = rand(0, Math.PI * 2)
-      const v = rand(160, 420)
-      const vx = Math.cos(a) * v
-      const vy = Math.sin(a) * v - 140
-      if (petals && (!confetti || i % 2)) petal(x, y, vx * 0.7, vy * 0.7, rand(3.5, 5.5))
-      else if (confetti) confetto(x, y, vx, vy)
+  rain(o = {}) {
+    if (reduced) return
+    const k = o.kind || 'petal'
+    const n = Math.min(o.count ?? 60, 200)
+    for (let i = 0; i < n; i++) {
+      const p = make(Math.random() * innerWidth, -20 - Math.random() * innerHeight * 0.6, { angle: Math.PI / 2, spread: 0.5, power: 1.5, gravity: 0.03, life: 500, ...o }, k)
+      parts.push(p)
     }
     kick()
   },
-  /** Called by <FxCanvas/> once the petal bitmaps are decoded. */
-  _attach(c, images) {
-    canvas = c
-    ctx = c.getContext('2d')
-    imgs = images
-    resize()
-    window.addEventListener('resize', resize, { passive: true })
-    pending.splice(0).forEach((fn) => fn())
-  },
-  _detach() {
-    window.removeEventListener('resize', resize)
-    if (raf) cancelAnimationFrame(raf)
-    raf = 0
-    canvas = null
-    ctx = null
+  ambient(on) {
+    ambientOn = !!on && !reduced
+    kick()
   },
 }

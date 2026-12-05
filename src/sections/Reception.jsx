@@ -1,97 +1,184 @@
-import { useRef } from 'react'
-import { useAssets } from '../lib/assets'
-import { useInView } from '../lib/useInView'
-import { WEDDING } from '../data/wedding'
-import Section from '../components/Section'
-import Reveal from '../components/Reveal'
+import { useCallback, useEffect, useRef } from 'react'
+import { motion, useAnimationControls, useInView, useScroll, useTransform } from 'framer-motion'
+import { WEDDING } from '../data/wedding.js'
+import { eventById } from '../lib/calendar.js'
+import { fx } from '../lib/fx.js'
+import SectionHead from '../components/SectionHead.jsx'
+import EventInfo from '../components/EventInfo.jsx'
+import Reveal from '../components/Reveal.jsx'
+import { Backdrop, Ballroom, Chandelier, CurtainPanel, Glasses, Tassel } from './Reception.art.jsx'
+import './Reception.css'
 
-const SPARKS = [
-  { l: '12%', t: '14%', s: 16, d: 0 }, { l: '84%', t: '22%', s: 20, d: 0.7 }, { l: '22%', t: '48%', s: 12, d: 1.3 },
-  { l: '78%', t: '56%', s: 14, d: 0.4 }, { l: '50%', t: '8%', s: 18, d: 1.8 }, { l: '9%', t: '78%', s: 14, d: 1 },
-  { l: '90%', t: '84%', s: 16, d: 2.2 }, { l: '62%', t: '92%', s: 12, d: 0.2 }, { l: '36%', t: '30%', s: 10, d: 2.6 },
-  { l: '68%', t: '36%', s: 11, d: 1.5 },
+const GOLD = ['#f3dc9b', '#d4af37', '#fff6d5', '#ffd36b', '#b8892c']
+
+/* floating bokeh lights: [left%, top%, size px, duration s, delay s, opacity] */
+const BOKEH = [
+  [6, 12, 46, 14, 0, 0.5], [84, 8, 30, 11, 2, 0.6], [18, 34, 22, 12, 4, 0.55], [72, 28, 58, 17, 1, 0.35],
+  [92, 46, 26, 13, 3, 0.5], [4, 58, 34, 15, 5, 0.45], [60, 52, 18, 10, 0.5, 0.6], [30, 70, 52, 18, 2.5, 0.3],
+  [80, 74, 40, 16, 6, 0.4], [44, 88, 24, 12, 1.5, 0.5], [12, 90, 30, 14, 3.5, 0.45], [52, 18, 14, 9, 4.5, 0.6],
+  [38, 44, 36, 19, 7, 0.3], [94, 92, 22, 11, 0.8, 0.5],
 ]
 
-const PATHS = {
-  cal: <path d="M4 6h16v14H4zM8 3v4M16 3v4M4 10h16" />,
-  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
-  pin: <><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
-}
-
-function Line({ icon, children }) {
-  return (
-    <p className="flex items-center justify-center gap-2 font-sans text-[13.5px] text-gold-light">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a45c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{PATHS[icon]}</svg>
-      {children}
-    </p>
-  )
-}
-
-/** Deep wine card with gold text, twinkling sparkles and flowers blooming in two corners. */
 export default function Reception() {
-  const { art } = useAssets()
-  const cardRef = useRef(null)
-  const bloom = useInView(cardRef, { once: true, rootMargin: '0px 0px -15% 0px' })
-  const r = WEDDING.reception
+  const ev = eventById('reception')
+  const { groom, bride } = WEDDING
+  const secRef = useRef(null)
+  const live = useInView(secRef, { margin: '160px 0px' })
 
-  const flower = (key, pos, delay, flip = false, rot = 0) => (
-    <div className="pointer-events-none absolute z-10" style={pos}>
-      <div className="anim-sway" style={{ animationDuration: '7s', animationDelay: `${-delay * 3}s` }}>
-        <img
-          src={art(key)}
-          alt=""
-          className="block w-full"
-          style={{
-            transform: bloom
-              ? `scale(${flip ? -1 : 1}, ${flip ? -1 : 1}) rotate(${rot}deg)`
-              : `scale(${flip ? -0.2 : 0.2}, ${flip ? -0.2 : 0.2}) rotate(${rot - 35}deg)`,
-            opacity: bloom ? 1 : 0,
-            transition: `transform 1.5s cubic-bezier(.2,.8,.2,1) ${delay}s, opacity 1s ease ${delay}s`,
-          }}
-        />
-      </div>
-    </div>
-  )
+  /* curtains part as the stage scrolls into view */
+  const stageRef = useRef(null)
+  const { scrollYProgress: open } = useScroll({ target: stageRef, offset: ['start 92%', 'start 48%'] })
+  const panelScale = useTransform(open, [0, 1], [1, 0.17])
+  const tasselO = useTransform(open, [0.6, 1], [0, 1])
+  const { scrollYProgress: pass } = useScroll({ target: stageRef, offset: ['start end', 'end start'] })
+  const chandY = useTransform(pass, [0, 1], [-30, 40])
+  const roomY = useTransform(pass, [0, 1], [0, -18])
+  const titleScale = useTransform(open, [0.4, 1], [0.9, 1])
+
+  /* glasses clink: on first view, then on tap */
+  const glass = useAnimationControls()
+  const flash = useAnimationControls()
+  const cheers = useAnimationControls()
+  const glassRef = useRef(null)
+  const timers = useRef([])
+  const glassesInView = useInView(glassRef, { once: true, amount: 0.8 })
+  const clink = useCallback(() => {
+    glass.start((c) => ({
+      rotate: [0, -c * 5, -c * 2.5, -c * 5, 0],
+      transition: { duration: 1.5, times: [0, 0.32, 0.46, 0.58, 1], ease: 'easeInOut' },
+    }))
+    const ting = { opacity: [0, 1, 0], scale: [0.3, 1.25, 0.6], rotate: [0, 45, 90] }
+    flash.start({ ...ting, transition: { duration: 0.5, delay: 0.42 } }).then(() => flash.start({ ...ting, transition: { duration: 0.45, delay: 0.02 } }))
+    cheers.start({ opacity: [0, 1, 1], y: [12, -4, 0], scale: [0.6, 1.12, 1], transition: { duration: 0.8, delay: 0.5, ease: 'easeOut' } })
+    const el = glassRef.current
+    if (!el) return
+    const hit = () => {
+      const r = el.getBoundingClientRect()
+      fx.burst(r.left + r.width / 2, r.top + r.height * 0.2, { kind: 'spark', count: 26, power: 4.2, colors: GOLD })
+    }
+    timers.current.push(setTimeout(hit, 480), setTimeout(hit, 870))
+  }, [glass, flash, cheers])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(() => {
+    if (!glassesInView) return
+    const t = setTimeout(clink, 500)
+    return () => clearTimeout(t)
+  }, [glassesInView, clink])
+
+  const sparkle = (e) => {
+    if (glassRef.current?.contains(e.target)) return
+    fx.burst(e.clientX, e.clientY, { kind: 'spark', count: 36, power: 5, colors: GOLD })
+  }
 
   return (
-    <Section id="reception" className="px-6 pb-16 pt-16">
-      <div ref={cardRef} className="relative mx-auto max-w-[400px]">
-        {flower('rose_cluster', { top: -62, right: -50, width: 170 }, 0.1, true)}
-        {flower('rose_bud', { top: -44, right: 104, width: 32 }, 0.5, false, -25)}
-        {flower('rose_cluster', { bottom: -52, left: -50, width: 176 }, 0.3)}
-        {flower('rose_bud', { bottom: 96, left: -16, width: 30 }, 0.75, false, -30)}
+    <section id="reception" ref={secRef} className={`sec reception${live ? '' : ' is-idle'}`} aria-label={ev.name}>
+      <div className="reception__bg" aria-hidden="true">
+        {BOKEH.map(([l, t, s, d, dl, o], i) => (
+          <span key={i} className="reception__bokeh" style={{ left: `${l}%`, top: `${t}%`, width: s, height: s, animationDuration: `${d}s`, animationDelay: `${-dl}s`, '--bo': o }} />
+        ))}
+      </div>
 
-        <div
-          className="relative overflow-hidden rounded-[30px] px-7 pb-12 pt-14 text-center"
-          style={{
-            background: 'radial-gradient(120% 70% at 30% 10%, rgba(255,160,180,.16), transparent 60%), linear-gradient(160deg, #4a1220 0%, #6e1f2f 45%, #5a1726 100%)',
-            boxShadow: '0 30px 60px -28px rgba(74,18,32,.8)',
-          }}
-        >
-          <div className="pointer-events-none absolute inset-[10px] rounded-[22px] border border-gold/70" />
-          <div className="pointer-events-none absolute inset-[15px] rounded-[18px] border border-gold/35" />
-          {SPARKS.map((s, i) => (
-            <img key={i} src={art('sparkle')} alt="" className="anim-twinkle pointer-events-none absolute" style={{ left: s.l, top: s.t, width: s.s, animationDelay: `${s.d}s` }} />
-          ))}
-          <Reveal as="p" className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-light/90">You are cordially invited to the</Reveal>
-          <Reveal as="h2" delay={0.12} className="gold-text gold-text-shimmer mt-3 font-display font-semibold leading-tight" style={{ fontSize: 'clamp(32px, 10vw, 42px)' }}>
-            {r.name}
-          </Reveal>
-          <Reveal delay={0.2}><img src={art('divider')} alt="" className="mx-auto mt-3 w-[170px]" /></Reveal>
-          <Reveal as="p" delay={0.25} className="mt-3 font-display text-[17px] italic text-ivory/90">
-            celebrating {WEDDING.groom.name} &amp; {WEDDING.bride.name}
-          </Reveal>
-          <Reveal delay={0.32} className="mt-6 flex flex-col gap-2.5">
-            <Line icon="cal">{r.date}</Line>
-            <Line icon="clock">{r.time}</Line>
-            <Line icon="pin">{r.place}</Line>
-          </Reveal>
-          <Reveal delay={0.4} className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-gold/50 bg-black/10 px-4 py-2">
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">Dress code</span>
-            <span className="font-sans text-[12.5px] text-ivory/90">{r.dress}</span>
-          </Reveal>
+      <div className="sec__inner">
+        <SectionHead hindi={ev.hindi} kicker="A Royal Evening" title={ev.name} sub={ev.tagline} />
+
+        <div className="reception__grid">
+          <div className="reception__stage-wrap">
+            <div className="reception__stage" ref={stageRef} onClick={sparkle}>
+              <div className="reception__backdrop" aria-hidden="true"><Backdrop id="reception-bd" /></div>
+              <div className="reception__spot" aria-hidden="true" />
+
+              <motion.div className="reception__chand" style={{ y: chandY }} aria-hidden="true">
+                <motion.div
+                  key={live ? 'swing' : 'still'}
+                  className="reception__chand-swing"
+                  animate={live && { rotate: [-2.2, 2.2, -2.2] }}
+                  transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Chandelier id="reception-ch" live={live} />
+                </motion.div>
+              </motion.div>
+
+              <motion.div className="reception__mm" style={{ scale: titleScale }} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.6 }}>
+                <Reveal variant="down" delay={0.2} className="reception__mm-k">Introducing</Reveal>
+                <motion.p
+                  className="reception__mm-title gold-text"
+                  variants={{
+                    hidden: { clipPath: 'inset(0 100% 0 0)', opacity: 0.3 },
+                    show: { clipPath: 'inset(0 0% 0 0)', opacity: 1, transition: { duration: 1.6, delay: 0.3, ease: [0.65, 0, 0.35, 1] } },
+                  }}
+                >
+                  Mr.&nbsp;&amp;&nbsp;Mrs.
+                </motion.p>
+                <Reveal variant="up" delay={0.9} className="reception__mm-names">
+                  {groom.name} <span>&amp;</span> {bride.name}
+                </Reveal>
+              </motion.div>
+
+              <motion.div
+                ref={glassRef}
+                className="reception__glasses"
+                role="button"
+                tabIndex={0}
+                aria-label="Clink the glasses"
+                onClick={clink}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), clink())}
+              >
+                <motion.span className="reception__cheers" initial={{ opacity: 0 }} animate={cheers} aria-hidden="true">Cheers!</motion.span>
+                <Glasses id="reception-gl" controls={glass} flash={flash} />
+              </motion.div>
+
+              <motion.div className="reception__room" style={{ y: roomY }} aria-hidden="true">
+                <Ballroom id="reception-br" />
+              </motion.div>
+
+              {/* velvet curtains + valance */}
+              <div className="reception__curtains" aria-hidden="true">
+                <motion.div className="reception__panel reception__panel--l" style={{ scaleX: panelScale }}>
+                  <CurtainPanel id="reception-cl" />
+                </motion.div>
+                <motion.div className="reception__panel reception__panel--r" style={{ scaleX: panelScale }}>
+                  <CurtainPanel id="reception-cr" />
+                </motion.div>
+                <motion.div className="reception__tie reception__tie--l" style={{ opacity: tasselO }}><Tassel id="reception-tl" /></motion.div>
+                <motion.div className="reception__tie reception__tie--r" style={{ opacity: tasselO }}><Tassel id="reception-tr" /></motion.div>
+                <svg className="reception__valance" viewBox="0 0 400 46" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="reception-val" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0a1330" />
+                      <stop offset="100%" stopColor="#24387a" />
+                    </linearGradient>
+                  </defs>
+                  <path d={'M0 0h400v26' + Array.from({ length: 8 }, (_, i) => `q-25 18-50 0`).join('') + 'z'} fill="url(#reception-val)" />
+                  <path d={'M400 26' + Array.from({ length: 8 }, () => 'q-25 18-50 0').join('')} stroke="#d4af37" strokeWidth="2.4" fill="none" />
+                  <path d="M0 6h400" stroke="#d4af37" strokeWidth="1.4" strokeDasharray="2 4" />
+                  {Array.from({ length: 8 }).map((_, i) => <circle key={i} cx={25 + i * 50} cy="38" r="3" fill="#f3dc9b" />)}
+                </svg>
+              </div>
+            </div>
+            <p className="reception__hint">Tap for a sparkle · clink the glasses</p>
+          </div>
+
+          <div className="reception__details">
+            <Reveal stagger={0.14} className="reception__words">
+              <Reveal.Item as="p" variant="blur" className="reception__lede">{ev.desc}</Reveal.Item>
+              <Reveal.Item variant="up" className="reception__trio">
+                {[
+                  ['Blessings', 'आशीर्वाद', <path key="b" d="M12 3c2 3 2 6 0 9-2-3-2-6 0-9zM5 9c3 0 6 2 7 5-3 0-6-2-7-5zM19 9c-3 0-6 2-7 5 3 0 6-2 7-5zM6 20h12M8 17h8" />],
+                  ['Grand dinner', 'भोज', <path key="d" d="M4 14h16a8 8 0 0 1-16 0zM12 6v3M9 4l1 3M15 4l-1 3M3 20h18" />],
+                  ['First dance', 'प्रथम नृत्य', <path key="f" d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM9 10l10-2" />],
+                ].map(([en, hi, icon]) => (
+                  <div key={en} className="reception__pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+                    <b>{en}</b>
+                    <i lang="hi">{hi}</i>
+                  </div>
+                ))}
+              </Reveal.Item>
+            </Reveal>
+            <EventInfo ev={ev} className="reception__info" />
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   )
 }

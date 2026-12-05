@@ -1,0 +1,169 @@
+/* ── Global floating chrome (progress, music, section dock) ──────────────────── */
+.chrome { position: relative; z-index: 80; }
+
+/* scroll progress */
+.chrome .chrome__progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90;
+  background: rgba(63, 7, 18, .12);
+  pointer-events: none;
+}
+.chrome .chrome__progress-bar {
+  height: 100%; transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--saffron), var(--marigold) 40%, var(--gold-light) 70%, var(--gold));
+  box-shadow: 0 0 10px rgba(247, 179, 43, .7);
+}
+
+/* music button */
+.chrome .chrome__music {
+  position: fixed; z-index: 85;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--safe-b) + 16px);
+  width: 54px; height: 54px; padding: 0;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: 0 10px 26px -8px rgba(30, 2, 8, .7), 0 0 0 1.5px var(--gold), 0 0 0 4px rgba(63, 7, 18, .55);
+  background: var(--maroon-deep);
+}
+.chrome .chrome__music:focus-visible { outline: 2px solid var(--saffron); outline-offset: 5px; }
+.chrome .chrome__disc { width: 100%; height: 100%; border-radius: 50%; }
+.chrome .chrome__music-ring {
+  position: absolute; inset: -6px; border-radius: 50%;
+  border: 1.5px solid rgba(247, 179, 43, .6);
+  opacity: 0; pointer-events: none;
+}
+.chrome .chrome__music.is-on .chrome__music-ring { animation: chrome-ping 2.6s ease-out infinite; }
+@keyframes chrome-ping {
+  0% { transform: scale(.9); opacity: .8; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+.chrome .chrome__eq {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  display: flex; align-items: flex-end; gap: 2px; height: 14px;
+  opacity: 0; transition: opacity .3s;
+}
+.chrome .chrome__eq.is-on { opacity: 1; }
+.chrome .chrome__eq i {
+  display: block; width: 2.5px; height: 100%; border-radius: 2px;
+  background: var(--maroon-deep);
+  transform-origin: 50% 100%; transform: scaleY(.3);
+}
+.chrome .chrome__eq.is-on i { animation: chrome-eq 0.9s ease-in-out infinite alternate; }
+.chrome .chrome__eq i:nth-child(2) { animation-delay: -.3s !important; animation-duration: .7s !important; }
+.chrome .chrome__eq i:nth-child(3) { animation-delay: -.55s !important; animation-duration: 1.1s !important; }
+.chrome .chrome__eq i:nth-child(4) { animation-delay: -.15s !important; animation-duration: .8s !important; }
+@keyframes chrome-eq {
+  0% { transform: scaleY(.25); }
+  100% { transform: scaleY(1); }
+}
+.chrome .chrome__muted {
+  position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%;
+  color: var(--maroon-deep);
+}
+.chrome .chrome__music:not(.is-on)::after {
+  /* the "muted" slash stays on the gold label instead of crossing the whole disc */
+  content: ''; position: absolute; width: 30%; height: 1.5px; left: 35%; top: 50%;
+  background: var(--maroon-deep); transform: rotate(-45deg); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--gold-light);
+}
+.chrome .chrome__music:not(.is-on) .chrome__disc { opacity: .9; }
+
+/* section dock pill */
+.chrome .chrome__pill {
+  position: fixed; z-index: 84;
+  left: 50%; bottom: calc(var(--safe-b) + 20px);
+  translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 46px; max-width: calc(100vw - 168px); min-width: 150px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  color: var(--gold-light);
+  background: rgba(63, 7, 18, .78);
+  backdrop-filter: blur(10px) saturate(1.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 12px 28px -12px rgba(20, 0, 5, .8), inset 0 0 0 1px rgba(212, 162, 76, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.chrome .chrome__pill:focus-visible { outline: 2px solid var(--saffron); outline-offset: 3px; }
+/* a keyboard user tabbing onto a tucked-away pill always gets it back */
+.chrome .chrome__pill:focus-visible { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+.chrome .chrome__pill-dots {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold) 60%, var(--gold-deep));
+  color: var(--maroon-deep);
+}
+.chrome .chrome__pill-dots svg { width: 16px; height: 16px; }
+.chrome .chrome__pill-label {
+  position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
+  height: 1.4em; line-height: 1.4em;
+  font-family: var(--f-display); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  text-align: left; white-space: nowrap;
+}
+.chrome .chrome__pill-label span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.chrome .chrome__pill-count {
+  flex: none; font-family: var(--f-serif); font-size: .95rem; font-style: italic; color: var(--marigold);
+}
+.chrome .chrome__pill-count small { font-size: .7em; opacity: .7; }
+
+/* bottom sheet */
+.chrome .chrome__scrim {
+  position: fixed; inset: 0; z-index: 94;
+  background: rgba(20, 2, 7, .55);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+.chrome .chrome__sheet {
+  position: fixed; z-index: 95;
+  left: 0; right: 0; bottom: 0;
+  margin: 0 auto; width: min(100%, 560px);
+  max-height: 82svh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 18px calc(var(--safe-b) + 18px);
+  border-radius: 26px 26px 0 0;
+  color: var(--ivory);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(247, 179, 43, .16), transparent 60%),
+    linear-gradient(180deg, rgba(109, 15, 34, .97), rgba(63, 7, 18, .98));
+  box-shadow: 0 -20px 50px -10px rgba(20, 0, 5, .6), inset 0 1px 0 rgba(243, 220, 155, .35);
+  border-top: 1px solid rgba(212, 162, 76, .6);
+}
+.chrome .chrome__drag { margin: -10px -18px 0; padding: 12px 0 10px; cursor: grab; touch-action: none; }
+.chrome .chrome__grab { display: block; width: 44px; height: 4px; border-radius: 4px; margin: 0 auto; background: rgba(243, 220, 155, .45); }
+.chrome .chrome__sheet-head { display: grid; justify-items: center; gap: 0; margin-bottom: 12px; touch-action: none; cursor: grab; }
+.chrome .chrome__sheet-hindi { font-family: var(--f-hindi); font-size: .9rem; color: var(--marigold); }
+.chrome .chrome__sheet-title { font-family: var(--f-script); font-size: 2.1rem; line-height: 1.1; color: var(--gold-light); }
+.chrome .chrome__list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px;
+}
+.chrome .chrome__list button {
+  width: 100%; min-height: 44px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 12px;
+  text-align: left; color: var(--ivory);
+  background: rgba(255, 248, 236, .04);
+  box-shadow: inset 0 0 0 1px rgba(212, 162, 76, .18);
+  transition: background .2s, box-shadow .2s, color .2s;
+}
+.chrome .chrome__list button:hover { background: rgba(243, 220, 155, .1); box-shadow: inset 0 0 0 1px rgba(212, 162, 76, .5); }
+.chrome .chrome__list button:focus-visible { outline: 2px solid var(--marigold); outline-offset: 1px; }
+.chrome .chrome__list button.is-current {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold) 60%, var(--gold-deep));
+  color: var(--maroon-deep);
+  box-shadow: 0 6px 16px -8px rgba(247, 179, 43, .8);
+}
+.chrome .chrome__num { font-family: var(--f-serif); font-style: italic; font-size: .9rem; color: var(--marigold); min-width: 1.4em; }
+.chrome .chrome__list .is-current .chrome__num { color: var(--maroon); }
+.chrome .chrome__lbl { font-family: var(--f-display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; line-height: 1.25; }
+.chrome .chrome__close {
+  display: block; margin: 14px auto 0; min-height: 44px; padding: 8px 28px;
+  border-radius: 999px;
+  font-family: var(--f-display); font-size: .7rem; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--gold-light); box-shadow: inset 0 0 0 1px rgba(212, 162, 76, .5);
+}
+.chrome .chrome__close:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .chrome .chrome__music { right: 24px; bottom: 24px; width: 58px; height: 58px; }
+  .chrome .chrome__pill { bottom: 26px; min-width: 210px; padding-right: 18px; }
+  .chrome .chrome__pill-label { font-size: .76rem; }
+  .chrome .chrome__sheet { bottom: 20px; border-radius: 26px; border: 1px solid rgba(212, 162, 76, .6); padding-bottom: 22px; }
+  .chrome .chrome__list { grid-template-columns: repeat(3, 1fr); }
+}

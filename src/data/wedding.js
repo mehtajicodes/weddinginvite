@@ -1,137 +1,265 @@
-// ─────────────────────────────────────────────────────────────────────────────
-//  ALL INVITATION CONTENT LIVES HERE. Edit this file to change names, dates,
-//  places, photos and music. Names below are placeholders.
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Photos: drop real photos into src/assets/photos/ and import them, e.g.
-//   import p1 from '../assets/photos/1.jpg'
-// then use { src: p1, caption: '…' }. Until then, illustrated placeholders
-// (art keys from src/art/photos.js) are used.
-
-// Music: put an MP3 at src/assets/song.mp3 and set
-//   import song from '../assets/song.mp3'  →  music: { mp3: song, ... }
-// With mp3 = null the invite shows a small "Our song" button that opens `youtube`.
-
+/* ─────────────────────────────────────────────────────────────────────────────
+   ALL INVITATION CONTENT LIVES HERE (demo data). Edit names, dates and places
+   in this one file — every section imports { WEDDING } from here.
+   ───────────────────────────────────────────────────────────────────────────── */
 export const WEDDING = {
   groom: {
-    name: 'Aarav',
-    fullName: 'Aarav Sharma',
-    parents: 'Mr. Rajesh Sharma & Mrs. Sunita Sharma',
+    name: 'Raman',
+    full: 'Raman Sharma',
+    hindi: 'रमन',
+    parents: 'Shri Mahesh Sharma & Smt. Kusum Sharma',
+    relation: 'Son of',
+    about: 'A software architect from Lucknow who still hums old Kishore Kumar songs and makes the best masala chai in the family.',
+    home: 'Lucknow',
   },
   bride: {
-    name: 'Ananya',
-    fullName: 'Ananya Verma',
-    parents: 'Mr. Suresh Verma & Mrs. Kavita Verma',
-  },
-  inviteLine: 'request the pleasure of your company as they begin their forever',
-  closing: {
-    headline: "We can't wait to celebrate with you",
-    signoff: 'With love,',
-    families: 'the Sharma & Verma families',
+    name: 'Radhika',
+    full: 'Radhika Mishra',
+    hindi: 'राधिका',
+    parents: 'Shri Ashok Mishra & Smt. Meera Mishra',
+    relation: 'Daughter of',
+    about: 'A classical Kathak dancer and paediatric doctor from Varanasi whose laugh can light up an entire ghat.',
+    home: 'Varanasi',
   },
 
-  // Wedding day. `iso` is the moment of the pheras in local (IST) time — used by the countdown & calendar.
+  hashtag: '#RamanKiRadhika',
+  tagline: 'Two souls, one sacred journey',
+  inviteLine:
+    'With the divine blessings of Prabhu Shri Ram & Mata Sita, and the love of our elders, we joyfully invite you and your family to grace the auspicious wedding celebrations of',
+
+  invocation: {
+    ganesh: '॥ श्री गणेशाय नमः ॥',
+    shloka: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',
+    meaning: 'O Lord Ganesha of the curved trunk and mighty form, radiant as a million suns — remove all obstacles from every endeavour, always.',
+    ram: '॥ सियावर रामचंद्र की जय ॥',
+    chant: 'श्री राम जय राम जय जय राम',
+  },
+
+  // The main muhurat — used by the countdown and "Save the date".
   date: {
-    iso: '2027-02-13T19:30:00+05:30',
-    dayName: 'Saturday',
-    day: '13',
+    iso: '2027-02-12T21:30:00+05:30',
+    day: '12',
     month: 'February',
     year: '2027',
-    pretty: 'Saturday, 13 February 2027',
-    pheras: '7:30 PM',
+    weekday: 'Friday',
+    pretty: 'Friday, 12 February 2027',
+    hindi: 'फाल्गुन शुक्ल पंचमी, विक्रम संवत २०८३',
   },
+
+  city: 'Ayodhya',
 
   venue: {
-    name: 'Sheesh Bagh Palace Gardens',
-    address: 'Amer Road, near Jal Mahal, Jaipur, Rajasthan 302002',
-    mapsUrl: 'https://maps.google.com/?q=Jal+Mahal+Amer+Road+Jaipur',
+    name: 'Saryu Vatika Resort',
+    address: 'Naya Ghat Road, near Ram Ki Paidi, Ayodhya, Uttar Pradesh 224123',
+    maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+    embed: 'https://maps.google.com/maps?q=Naya%20Ghat%20Ayodhya&t=&z=14&ie=UTF8&iwloc=&output=embed',
   },
 
-  // name | day & date | time | place | dress code | colour(s)
-  functions: [
+  families: {
+    groom: {
+      label: "Groom's Family",
+      surname: 'Sharma Parivar',
+      home: 'Gomti Nagar, Lucknow',
+      members: [
+        { role: 'Blessings of', names: 'Late Shri Ramdayal Sharma & Smt. Savitri Devi Sharma' },
+        { role: 'Parents', names: 'Shri Mahesh Sharma & Smt. Kusum Sharma' },
+        { role: 'Brother & Bhabhi', names: 'Rohan Sharma & Neha Sharma' },
+        { role: 'Sister', names: 'Priya Sharma' },
+        { role: 'Chacha & Chachi', names: 'Shri Dinesh Sharma & Smt. Rekha Sharma' },
+        { role: 'Bua & Phuphaji', names: 'Smt. Sunita Tiwari & Shri Ajay Tiwari' },
+        { role: 'Little Champs', names: 'Aarav, Kavya & Ishaan' },
+      ],
+    },
+    bride: {
+      label: "Bride's Family",
+      surname: 'Mishra Parivar',
+      home: 'Assi Ghat, Varanasi',
+      members: [
+        { role: 'Blessings of', names: 'Shri Shivnath Mishra & Late Smt. Kamla Devi Mishra' },
+        { role: 'Parents', names: 'Shri Ashok Mishra & Smt. Meera Mishra' },
+        { role: 'Sister & Jijaji', names: 'Anjali Pandey & Vikas Pandey' },
+        { role: 'Brother', names: 'Aditya Mishra' },
+        { role: 'Mama & Mami', names: 'Shri Ramesh Dubey & Smt. Asha Dubey' },
+        { role: 'Mausi & Mausaji', names: 'Smt. Geeta Shukla & Shri Pankaj Shukla' },
+        { role: 'Little Champs', names: 'Anvi & Reyansh' },
+      ],
+    },
+  },
+
+  story: [
+    { year: '2019', title: 'The first hello', text: 'A friend’s Diwali party in Pune — one spilled glass of thandai and a hundred apologies later, they were laughing like old friends.' },
+    { year: '2021', title: 'Ghats & long calls', text: 'Through lockdown video calls and a Dev Deepawali evening at Dashashwamedh Ghat, friendship quietly became something more.' },
+    { year: '2025', title: 'The families meet', text: 'Over kachori-sabzi and endless rounds of chai, two families discovered they were already one.' },
+    { year: '2026', title: 'The yes', text: 'On the banks of the Saryu at sunset, Raman asked. Radhika said yes before he finished the question.' },
+  ],
+
+  // Every function. `start`/`end` are ISO (IST) — used for "Add to calendar".
+  events: [
     {
-      id: 'matapujan',
-      name: 'Mata Pujan',
-      date: 'Wednesday, 10 Feb 2027',
-      time: '10:00 AM',
-      place: 'Sharma Residence, C-Scheme, Jaipur',
-      dress: 'Traditional',
-      colorName: 'Beige',
-      swatch: ['#e8d9bf', '#d6c09a'],
-      scene: 'scene_matapujan',
-      icon: 'icon_matapujan',
+      id: 'devdarshan',
+      name: 'Dev Darshan',
+      hindi: 'देव दर्शन',
+      tagline: 'Seeking blessings at the feet of Prabhu Shri Ram',
+      dateText: 'Wednesday, 10 February 2027',
+      time: '7:00 AM onwards',
+      start: '2027-02-10T07:00:00+05:30',
+      end: '2027-02-10T10:00:00+05:30',
+      venue: 'Shri Ram Janmabhoomi Mandir',
+      address: 'Ram Janmabhoomi, Ayodhya, Uttar Pradesh 224123',
+      maps: 'https://maps.google.com/?q=Shri+Ram+Janmabhoomi+Mandir+Ayodhya',
+      dress: 'Traditional — whites, creams & saffron',
+      colors: ['#fff8ec', '#f28c28'],
+      desc: 'Both families begin the celebrations together with darshan of Ram Lalla, followed by a prasad breakfast on the banks of the Saryu.',
     },
     {
       id: 'haldi',
       name: 'Haldi',
-      date: 'Thursday, 11 Feb 2027',
-      time: '11:00 AM',
-      place: 'Poolside Lawn, Sheesh Bagh',
-      dress: 'Wear yellow',
-      colorName: 'Yellow',
-      swatch: ['#f6c945', '#f2a91e'],
-      scene: 'scene_haldi',
-      icon: 'icon_haldi',
+      hindi: 'हल्दी',
+      tagline: 'A splash of turmeric, a lifetime of glow',
+      dateText: 'Thursday, 11 February 2027',
+      time: '10:00 AM',
+      start: '2027-02-11T10:00:00+05:30',
+      end: '2027-02-11T13:00:00+05:30',
+      venue: 'Genda Phool Lawns, Saryu Vatika',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Shades of yellow — wear clothes you don’t mind getting haldi on!',
+      colors: ['#f7c600', '#ffde59'],
+      desc: 'Turmeric, marigolds, dhol and a lot of laughter as the bride and groom get their pre-wedding glow.',
     },
     {
       id: 'mehendi',
       name: 'Mehendi',
-      date: 'Thursday, 11 Feb 2027',
-      time: '4:00 PM',
-      place: 'Garden Courtyard, Sheesh Bagh',
-      dress: 'Wear green',
-      colorName: 'Green',
-      swatch: ['#7fb069', '#3f7d4a'],
-      scene: 'scene_mehendi',
-      icon: 'icon_mehendi',
+      hindi: 'मेहंदी',
+      tagline: 'Henna, hues & a hidden name',
+      dateText: 'Thursday, 11 February 2027',
+      time: '3:30 PM',
+      start: '2027-02-11T15:30:00+05:30',
+      end: '2027-02-11T18:30:00+05:30',
+      venue: 'Bagiya Courtyard, Saryu Vatika',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Greens, pinks & florals',
+      colors: ['#4f7a28', '#e75480'],
+      desc: 'Intricate henna, folk songs and chaat counters. Can Raman find his name hidden in Radhika’s mehendi?',
     },
     {
       id: 'sangeet',
-      name: 'Sangeet',
-      date: 'Friday, 12 Feb 2027',
-      time: '7:30 PM',
-      place: 'Durbar Hall, Sheesh Bagh',
-      dress: 'Indo-western',
-      colorName: 'Purple & pink',
-      swatch: ['#7b4fa0', '#e78fb3'],
-      scene: 'scene_sangeet',
-      icon: 'icon_sangeet',
+      name: 'Sangeet — Dance Night',
+      hindi: 'संगीत संध्या',
+      tagline: 'One night. Two families. Zero chill.',
+      dateText: 'Thursday, 11 February 2027',
+      time: '8:00 PM till late',
+      start: '2027-02-11T20:00:00+05:30',
+      end: '2027-02-12T01:00:00+05:30',
+      venue: 'The Grand Pavilion, Saryu Vatika',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Indo-western glam — sequins, shimmer & dancing shoes',
+      colors: ['#7b2ff7', '#ff2e93'],
+      desc: 'Choreographed family face-offs, a surprise couple performance and a DJ who will not let you sit down.',
     },
     {
-      id: 'pheras',
-      name: 'Baraat & Pheras',
-      date: 'Saturday, 13 Feb 2027',
-      time: 'Baraat 6:00 PM · Pheras 7:30 PM',
-      place: 'Mandap Lawns, Sheesh Bagh',
-      dress: 'Festive',
-      colorName: 'Red & gold',
-      swatch: ['#b3202f', '#d4af37'],
-      scene: 'scene_pheras',
-      icon: 'icon_pheras',
+      id: 'ring',
+      name: 'Ring Ceremony',
+      hindi: 'सगाई',
+      tagline: 'A promise, sealed in a circle of gold',
+      dateText: 'Friday, 12 February 2027',
+      time: '11:00 AM',
+      start: '2027-02-12T11:00:00+05:30',
+      end: '2027-02-12T14:00:00+05:30',
+      venue: 'Crystal Hall, Saryu Vatika',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Pastels & elegant ethnic',
+      colors: ['#f4c2c2', '#d4af37'],
+      desc: 'Raman and Radhika exchange rings in the presence of both families, followed by a celebratory lunch.',
+    },
+    {
+      id: 'baraat',
+      name: 'Baraat',
+      hindi: 'बारात',
+      tagline: 'The groom rides in — dhol, ghodi & dancing feet',
+      dateText: 'Friday, 12 February 2027',
+      time: '7:00 PM',
+      start: '2027-02-12T19:00:00+05:30',
+      end: '2027-02-12T21:00:00+05:30',
+      venue: 'From Ram Ki Paidi Gate to the Mandap',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Ram+Ki+Paidi+Ayodhya',
+      dress: 'Safas for the men, festive best for all',
+      colors: ['#c1121f', '#f7b32b'],
+      desc: 'Join the baraat procession with the band, fireworks and the groom on his white ghodi, ending with the Jaimala.',
+    },
+    {
+      id: 'phere',
+      name: 'Mangal Phere',
+      hindi: 'मंगल फेरे',
+      tagline: 'Seven rounds around the sacred fire, seven promises for seven lifetimes',
+      dateText: 'Friday, 12 February 2027',
+      time: 'Shubh Muhurat 9:30 PM',
+      start: '2027-02-12T21:30:00+05:30',
+      end: '2027-02-13T01:00:00+05:30',
+      venue: 'The Mandap, Saryu Ghat Lawns',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Traditional — lehengas, sarees, sherwanis',
+      colors: ['#8b0000', '#d4a24c'],
+      desc: 'Under a mandap of marigolds by the Saryu, Raman and Radhika take the saat phere with Agni as their witness.',
+      vows: [
+        { n: 1, title: 'Nourishment', text: 'We will provide for and nourish each other and our home.' },
+        { n: 2, title: 'Strength', text: 'We will grow together in strength — of body, mind and spirit.' },
+        { n: 3, title: 'Prosperity', text: 'We will earn and share our prosperity with honesty.' },
+        { n: 4, title: 'Family', text: 'We will love, respect and care for each other’s families as our own.' },
+        { n: 5, title: 'Children', text: 'We will raise our children with values, love and laughter.' },
+        { n: 6, title: 'Health', text: 'We will stand by each other through every season of life.' },
+        { n: 7, title: 'Friendship', text: 'We will remain companions and best friends, for this life and seven more.' },
+      ],
+    },
+    {
+      id: 'reception',
+      name: 'Reception',
+      hindi: 'आशीर्वाद समारोह',
+      tagline: 'Dinner, blessings & a first dance as Mr. & Mrs.',
+      dateText: 'Saturday, 13 February 2027',
+      time: '7:30 PM onwards',
+      start: '2027-02-13T19:30:00+05:30',
+      end: '2027-02-13T23:30:00+05:30',
+      venue: 'Royal Ballroom, Saryu Vatika',
+      address: 'Saryu Vatika Resort, Naya Ghat Road, Ayodhya',
+      maps: 'https://maps.google.com/?q=Naya+Ghat+Ayodhya',
+      dress: 'Black tie / royal Indian',
+      colors: ['#0f1b3d', '#d4af37'],
+      desc: 'An evening of blessings, a grand dinner and music to welcome Radhika into the Sharma family.',
     },
   ],
 
-  reception: {
-    name: 'Grand Reception',
-    date: 'Sunday, 14 Feb 2027',
-    time: '7:30 PM onwards',
-    place: 'The Crystal Ballroom, Sheesh Bagh',
-    dress: 'Black tie / Indian formal',
+  travel: {
+    airport: 'Maharishi Valmiki International Airport, Ayodhya Dham — 15 min to the venue',
+    rail: 'Ayodhya Dham Junction — 10 min to the venue',
+    road: 'Lucknow → Ayodhya: ~2.5 hrs via NH-27',
+    stay: [
+      { name: 'Saryu Vatika Resort', note: 'Rooms reserved for all guests (venue)' },
+      { name: 'Hotel Ram Krishna Residency', note: 'Overflow block, 5 min away' },
+    ],
+    note: 'Pick-ups from the airport and railway station will be arranged. Please share your travel details with us.',
   },
 
-  // Photo #1 (index 0) is used as the soft blurred background on the first page.
-  photos: [
-    { art: 'photo_1', caption: 'Where it all began — a rainy evening in Jaipur' },
-    { art: 'photo_2', caption: 'First trip together, Udaipur 2022' },
-    { art: 'photo_3', caption: 'Chai, long talks and sunsets' },
-    { art: 'photo_4', caption: 'The proposal under the stars' },
-    { art: 'photo_5', caption: 'Roka day — two families, one heart' },
-    { art: 'photo_6', caption: 'And now, forever begins' },
-  ],
-
-  music: {
-    mp3: null, // e.g. import song from '../assets/song.mp3' and put `song` here
-    youtube: 'https://www.youtube.com/results?search_query=din+shagna+da+wedding+song',
-    label: 'Our song',
+  rsvp: {
+    deadline: '15 January 2027',
+    whatsapp: '919800000000', // demo number — WhatsApp RSVP target (country code, no +)
+    contacts: [
+      { name: 'Rohan Sharma', rel: "Groom's brother", phone: '+91 98000 00000' },
+      { name: 'Aditya Mishra', rel: "Bride's brother", phone: '+91 98111 11111' },
+    ],
   },
-}
+
+  closing: {
+    headline: 'Your presence is our greatest blessing',
+    text: 'Bring your love, your blessings and your best dance moves — we can’t wait to celebrate with you in Ayodhya.',
+    signoff: 'With love & warm regards,',
+    families: 'The Sharma & Mishra Families',
+    awaiting: 'Awaiting your gracious presence',
+  },
+};
+export default WEDDING;
